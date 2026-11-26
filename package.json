@@ -1,0 +1,1 @@
+{"name":"maestro-central-juros","version":"1.0.0","private":true,"description":"MAESTRO — Central de Juros","type":"commonjs","engines":{"node":">=22.13.0"},"scripts":{"start":"node --env-file-if-exists=.env src/server.js","dev":"node --watch --env-file-if-exists=.env src/server.js","test":"node --test"},"dependencies":{"express":"^5.1.0"}}
