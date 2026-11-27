@@ -1,5 +1,6 @@
 'use strict';
 const crypto=require('node:crypto');
+const TEST_EMAIL='nunesalmeidae@gmail.com';
 const rules=require('./responsabilidade');
 const {fail}=require('../database');
 const str=v=>String(v??'').trim();
@@ -12,7 +13,7 @@ const titleKey=r=>JSON.stringify([filial(r.branch),code(r.prefix),code(r.nf),cod
 const validId=v=>/^\d+$/.test(code(v))&&Number(code(v))>0?code(v):'';
 function index(rows,key){const m=new Map();for(const r of rows){const k=key(r);if(!m.has(k))m.set(k,[]);m.get(k).push(r);}return m;}
 function cleanFluig(r){return {launch:rules.date(r.launch),process_end:rules.dateTime(r.process_end),stages:rules.cleanStages(r.stages),id:validId(r.id),name:str(r.name).slice(0,500),sector:str(r.sector).slice(0,500),status:str(r.status).slice(0,100),vendor:code(r.vendor).slice(0,100),nf:code(r.nf).slice(0,100),branch:str(r.branch).slice(0,100)};}
-function run(input,base=[],existing=[]){
+function run(input,base=[],existing=[],{groupTest=false}={}){
  for(const k of ['baixas','titulos','fluig'])if(!Array.isArray(input?.[k])||input[k].length>30000||input[k].some(r=>!r||typeof r!=='object'||Array.isArray(r)))fail('Relatório inválido ou acima de 30.000 linhas: '+k);
  if(!input.baixas.length||!input.titulos.length)fail('Informe os dois relatórios do Protheus.');
  const fresh=input.fluig.map(cleanFluig).filter(r=>r.id);
@@ -35,10 +36,12 @@ function run(input,base=[],existing=[]){
   const duplicate=prior.has(key)||existing.some(r=>!r.source_key&&norm(r.supplier)===norm(b.supplier)&&code(r.nf)===code(b.nf)&&r.paid===paid&&Math.round(r.interest*100)===interest);
   if(duplicate)notes.push('Possível lançamento já cadastrado; não será incluído novamente.');
   const matched=kind==='conciliado'?(bm.get(id)||[])[0]:null;
-  const entry={launch:matched?.launch||'',process_end:matched?.process_end||'',stages:matched?.stages||[],link_confirmed:!!matched,source_key:key,source_kind:kind,name,email:'',sector,due:'',paid,nf:str(b.nf),supplier:str(b.supplier),original:original===null?null:original/100,payment:payment===null?null:payment/100,interest:interest/100,fluig:id,note:notes.join(' | '),suggestion,financial,duplicate,blocked:!str(b.supplier)||!str(b.nf)||!paid||original===null||payment===null||original<0||payment<0};
+  const due=groupTest?day(b.due):'';
+  if(groupTest)notes.push(due?'TESTE: vencimento do FINR190 (Vencto), não confirmado no boleto.':'TESTE: vencimento FINR190 ausente ou inválido.');
+  const entry={launch:matched?.launch||'',process_end:matched?.process_end||'',stages:matched?.stages||[],link_confirmed:!!matched,source_key:key,source_kind:kind,name,email:groupTest?TEST_EMAIL:'',sector,due,paid,nf:str(b.nf),supplier:str(b.supplier),original:original===null?null:original/100,payment:payment===null?null:payment/100,interest:interest/100,fluig:id,note:notes.join(' | '),suggestion,financial,duplicate,blocked:!str(b.supplier)||!str(b.nf)||!paid||original===null||payment===null||original<0||payment<0};
   if(seen.has(key)){entry.blocked=true;seen.get(key).blocked=true;entry.note+=' | Chave repetida no relatório: revisar ambas as baixas.';seen.get(key).note+=' | Chave repetida no relatório: revisar ambas as baixas.';}else seen.set(key,entry);
   candidates.push(entry);
  }
  return {rows:candidates,stats:{baixas:input.baixas.length,ignored,invalid,fluig:bm.size,juros:candidates.length,total:candidates.reduce((a,r)=>a+Math.round(r.interest*100),0)/100,conciliados:candidates.filter(r=>r.source_kind==='conciliado').length,duplicados:candidates.filter(r=>r.duplicate).length,blocked:candidates.filter(r=>r.blocked).length},fresh};
 }
-module.exports={run,cleanFluig};
+module.exports={run,cleanFluig,TEST_EMAIL};

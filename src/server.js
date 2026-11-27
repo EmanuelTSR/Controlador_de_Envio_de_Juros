@@ -56,8 +56,9 @@ function start() {
   const { config, publicConfig } = require('./services/email');
   const cfg = config({...process.env, EMAIL_MODE: 'mock', GRAPH_ALLOW_REAL: 'false'});
   const root = path.join(__dirname, '..');
-  const seed = process.env.DEMO_SEED === '1' ? require('./seed.json') : [];
-  const store = createStore(path.join(root, 'data', process.env.MAESTRO_DEMO === '1' ? 'maestro-demo-v13.db' : 'maestro.db'), seed);
+  const groupTest = process.env.MAESTRO_GROUP_TEST === '1';
+  const seed = !groupTest && process.env.DEMO_SEED === '1' ? require('./seed.json') : [];
+  const store = createStore(path.join(root, 'data', groupTest ? 'maestro-teste-agrupamento-v131.db' : process.env.MAESTRO_DEMO === '1' ? 'maestro-demo-v13.db' : 'maestro.db'), seed, undefined, {groupTest});
   store.recover();
   const app = express();
   app.disable('x-powered-by');
@@ -66,9 +67,10 @@ function start() {
   app.use(express.json({ limit: '12mb' }));
   app.post('/api/conciliacao/previa',(req,res)=>res.json(store.native(req.body)));
   app.post('/api/conciliacao/importar',(req,res)=>res.status(201).json(store.native(req.body,true)));
-  app.get('/api/config', (_, res) => res.json(publicConfig(cfg)));
+  app.get('/api/config', (_, res) => res.json({...publicConfig(cfg),groupTest,testEmail:groupTest?require('./services/conciliacao').TEST_EMAIL:null}));
   app.use('/api/lancamentos', require('./routes/lancamentos')(express, store));
   app.use('/api/responsaveis', require('./routes/responsaveis')(express, store));
+  if(groupTest)app.post('/api/cobrancas/enviar',(_,res)=>res.status(409).json({message:'Teste de agrupamento: envio bloqueado, inclusive simulado.'}));
   app.use('/api/cobrancas', require('./routes/cobrancas')(express, store, cfg));
   app.use('/api', (_, res) => res.status(404).json({ message: 'Rota não encontrada.' }));
   app.use(express.static(path.join(root, 'public'), {setHeaders(res){res.setHeader('Cache-Control','no-store');}}));
@@ -80,7 +82,7 @@ function start() {
   });
   const port = Number(process.env.PORT || 3000);
   return app.listen(port, '127.0.0.1', function () {
-    console.log(`MAESTRO 1.3.0 — http://127.0.0.1:${this.address().port} | Email: ${cfg.mode} | escuta local`);
+    console.log(`MAESTRO 1.3.1 — http://127.0.0.1:${this.address().port} | Email: ${cfg.mode} | escuta local`);
     if (process.env.CODESPACES === 'true') console.log(`Codespaces: ${codespaceOrigin() || 'abra pela aba PORTS'} | mantenha a porta privada`);
   });
 }

@@ -1,4 +1,4 @@
-# MAESTRO — Central de Juros v1.3.0
+# MAESTRO — Central de Juros v1.3.1
 
 ## Demonstração no Codespaces
 
@@ -50,3 +50,14 @@ Node.js 22.13+ (recomendado Node 24 LTS), Express 5, SQLite nativo, HTML/CSS/JS.
 ### Limitações de validação
 
 Testes unitários e integração do motor/SQLite foram executados com Node 22.16.0. A leitura de cabeçalhos e o cruzamento foram validados com as grades extraídas dos relatórios enviados. A navegação Chromium foi bloqueada por política do ambiente e Express não estava instalado no ambiente de teste; a homologação completa no Codespace continua necessária. Não há login/autorização real por função. Use somente dados autorizados, repositório e porta privados; nenhum relatório real foi incluído no pacote. E-mail real forçado para mock.
+
+## v1.3.1 — Teste isolado de agrupamento
+
+Execute `npm run teste:agrupamento` (Linux/Codespaces). Esse comando usa exclusivamente `data/maestro-teste-agrupamento-v131.db`, inicialmente vazio, e desativa a carga de exemplos. O banco normal e o banco da demonstração v1.3 não são alterados. Não é necessário instalar novas dependências se o Express já estiver instalado.
+
+1. Entre na área do Emanuel, abra Importação de baixas, selecione FINR190, FINA750 e o Excel Fluig, processe e salve.
+2. Todos os registros recebem o e-mail de teste `nunesalmeidae@gmail.com`. O vencimento vem da coluna `Vencto` do FINR190, provisório e não validado pelo PDF. Se ausente ou inválido, fica em branco.
+3. Abra Cobranças para visualizar a prévia por nome do responsável, mesmo antes da conferência. Os casos sem vínculo confirmado aparecem em uma área separada. A prévia não altera status, não aprova cobranças e não envia e-mails. O endpoint de envio também está bloqueado nesse modo.
+4. `npm run dev` e `npm run demo` continuam utilizando as regras normais da v1.3, com vencimento manual e e-mails não preenchidos automaticamente. Não copie o banco de teste para o ambiente normal.
+
+Os relatórios reais não estão incluídos no ZIP. Use dados autorizados e mantenha a porta privada. O agrupamento usa o nome normalizado do requisitante confirmado para a prévia; não trata sugestões como vínculos comprovados. Homônimos ainda exigem revisão. A data provisória não serve para atribuir responsabilidade definitiva.
