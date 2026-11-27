@@ -4,7 +4,7 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width,initial-scale=1.0" />
 <meta name="color-scheme" content="light" />
-<title>MAESTRO · Central de Juros — Versão 1.0</title>
+<title>MAESTRO · Central de Juros — Versão 1.3.0</title>
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -35,7 +35,7 @@
       <button class="role-card" onclick="enter('emanuel')" type="button"><div class="role-icon"><svg class="icon ico-lg"><use href="#i-table"/></svg></div><h2>Área do Emanuel</h2><p>Registrar ocorrências, revisar informações e encaminhar para análise do gestor.</p><span class="role-link">Entrar como Financeiro <svg class="icon ico-sm"><use href="#i-chevron"/></svg></span></button>
       <button class="role-card" onclick="enter('gustavo')" type="button"><div class="role-icon" style="background:#eef3fc;color:#4271b4"><svg class="icon ico-lg"><use href="#i-check"/></svg></div><h2>Área do Gustavo</h2><p>Abrir os lançamentos, marcar como conferidos e liberar somente os aprovados para cobrança.</p><span class="role-link">Entrar como Gestor <svg class="icon ico-sm"><use href="#i-chevron"/></svg></span></button>
     </div>
-    <div class="gate-note"><strong>Versão 1.0 · Ambiente local</strong> · Banco SQLite, sem login real. E-mails simulados por padrão.</div>
+    <div class="gate-note"><strong>Versão 1.3 · Ambiente local</strong> · Banco SQLite, sem login real. Envio real desativado.</div>
   </div>
 </div>
 <div id="app">
@@ -43,6 +43,7 @@
     <div class="logo-row"><div class="logo-box">M</div><div class="brandwords"><div class="brand">MAESTRO</div><div class="brand-sub">CENTRAL DE JUROS</div></div></div>
     <div class="side-label">Área de trabalho</div>
     <button class="nav-item active" aria-label="Visão geral" data-nav="overview" onclick="navigate('overview')"><svg class="icon"><use href="#i-grid"/></svg><span class="nav-text">Visão geral</span></button>
+    <button class="nav-item" aria-label="Importação de baixas" data-nav="native" onclick="navigate('native')"><svg class="icon"><use href="#i-file"/></svg><span class="nav-text">Importação de baixas</span></button>
     <button class="nav-item" aria-label="Lançamentos" data-nav="entries" onclick="navigate('entries')"><svg class="icon"><use href="#i-table"/></svg><span class="nav-text">Lançamentos</span></button>
     <button class="nav-item" aria-label="Cobranças" data-nav="charges" onclick="navigate('charges')"><svg class="icon"><use href="#i-mail"/></svg><span class="nav-text">Cobranças</span></button>
     <div class="sidebar-bottom"><div class="side-rule"></div><div class="profile-mini"><div class="avatar" id="side-avatar">E</div><div><strong id="side-name">Emanuel</strong><small id="side-role">Financeiro</small></div></div><button class="side-reset" aria-label="Trocar visualização" onclick="goHome()"><svg class="icon"><use href="#i-exit"/></svg><span>Trocar visualização</span></button></div>
@@ -51,6 +52,8 @@
 </div>
 <div class="overlay" id="overlay" onclick="if(event.target===this)closeModal()"><section class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title"><div class="modal-head"><div><h2 id="modal-title"></h2><p id="modal-subtitle"></p></div><button class="icon-btn" aria-label="Fechar janela" onclick="closeModal()"><svg class="icon"><use href="#i-x"/></svg></button></div><div class="modal-content" id="modal-content"></div><div class="modal-actions" id="modal-actions"></div></section></div>
 <div class="toast-stack" id="toasts"></div>
+<script src="microsoft.js" defer></script>
 <script src="app.js" defer></script>
+<script src="conciliacao.js" defer></script>
 </body>
 </html>

@@ -1,62 +1,52 @@
-# MAESTRO — Central de Juros | 1.0
+# MAESTRO — Central de Juros v1.3.0
 
-MVP full stack para desenvolvimento local, baseado no protótipo v3. HTML/CSS/JS + Node.js + Express 5 + SQLite nativo (`node:sqlite`, SQL direto) + Microsoft Graph REST v1.0. Não há login nem autorização de perfis: a troca Emanuel/Gustavo é apenas visual. Não exponha a aplicação na rede e não utilize dados financeiros reais nesta fase.
+## Demonstração no Codespaces
 
-## Iniciar no Windows (VS Code / PowerShell)
+Node.js 22.13+ (recomendado Node 24 LTS), Express 5, SQLite nativo, HTML/CSS/JS. A atualização inclui os arquivos do projeto v1.1 e mantém as rotas existentes. E-mail real está forçadamente desativado no servidor desta versão, inclusive se o .env antigo tiver Graph ativo. Envio simulado permanece disponível.
 
-1. Instale o Node.js 24 LTS (https://nodejs.org/). A versão 22.13+ também é compatível; nela o SQLite pode exibir um aviso experimental.
-2. Extraia o ZIP e abra a pasta `maestro-central-juros` no VS Code.
-3. No terminal da pasta que contém `package.json`:
+1. Pare o servidor (Ctrl+C). Faça backup de `data/` e `.env` com o servidor desligado. Não publique dados financeiros nem o .env no GitHub.
+2. Extraia o ZIP de atualização na raiz do projeto (onde está package.json), substituindo arquivos de código. Preserve `data/` e `.env`. Não precisa reinstalar dependências se o Express já estiver instalado; caso contrário, `npm install`.
+3. No terminal Linux do Codespaces execute `npm run demo`. Ele usa `data/maestro-demo-v13.db`, separado do banco habitual, sem os exemplos antigos. A porta deve permanecer privada. Abra a porta 3000 em **Ports → Open in Browser** (ou a porta configurada no .env). Não use Live Server.
+4. Entre na área do Emanuel → Importação de baixas. Escolha `finr190.xml` (baixas), `fina750.xml` (títulos) e `Resultado da consulta de solicitações (1).xlsx` (Fluig). Clique **Processar e conciliar**; a prévia não grava dados.
+5. Confira a prévia e clique **Salvar importação**. Os lançamentos aparecem na planilha. Filtre por Importados · a revisar, Casos especiais / sem título ou Fluig não exportado. Edite, consulte o boleto original e preencha o vencimento manualmente. Valide os dados e marque a caixa de conferência manual. Nome, setor, datas e NF são obrigatórios para encaminhar. E-mail pode ficar vazio para a conferência de importados; é necessário para cobrança. Divergências financeiras não são elegíveis à cobrança enquanto os valores não estiverem conciliados.
+6. Encaminhe → troque para Gustavo → Conferir lançamento → Marcar como conferido ou Devolver. Não há autenticação real; use somente dados fictícios/anonimizados ou ambiente autorizado pela empresa. A porta privada não substitui autenticação nem autorização da TI para processar dados corporativos.
+7. Para usar o banco habitual posteriormente, rode `npm run dev` (migrações adicionam colunas e tabela, sem apagar registros). `npm run demo` reutiliza seu banco de demonstração; não apaga a cada execução. Para repetir do zero, com servidor parado, mova o arquivo de demonstração e seus eventuais arquivos WAL/SHM para uma pasta de backup. Nunca mova/apague o banco principal por engano.
 
-```powershell
-npm install
-Copy-Item .env.example .env
-npm run dev
-```
+## Regra implementada
 
-4. Acesse http://localhost:3000. Não abra `public/index.html` diretamente. Para parar o servidor, Ctrl+C.
-5. Use `npm test` para testar o núcleo do sistema (sem chamadas reais de rede).
+- FINR190: `Jur/Multa > 0`, mantendo valor original, total baixado, fornecedor, número do documento e data da baixa. Valores tratados em centavos. Não se usa `Total Baixado - Valor Original` como juros; diferença apenas alerta divergência. Não se usa vencimento do Fluig ou Protheus para inferir o vencimento do boleto.
+- FINA750: chave composta de filial, prefixo, número, parcela, tipo, fornecedor e data de baixa. Vínculos múltiplos ficam pendentes. Código Fluig vazio vira caso especial; código ausente no Excel fica pendente. Sugestões por filial/fornecedor/NF não são atribuídas automaticamente.
+- Fluig: `Solicitação`, `Requisitante`, `descricaoCusto - SOLICITAÇÃOPAGAMENTO2` e situação. Solicitações canceladas ou ambíguas não recebem responsável automático. O Excel fica acumulado por código no SQLite; novas importações podem usar a base previamente salva. Registros já importados não são sobrescritos: pendências antigas devem ser completadas manualmente nesta versão.
+- Após salvar a prévia, duplicidades exatas pela chave do movimento ou possíveis duplicidades com registros manuais são ignoradas. Chaves repetidas no mesmo relatório são bloqueadas e exigem análise. O relatório original permanece intacto. A prevenção é conservadora, não substitui conciliação de baixas parciais/estornos e não garante identidade de todos os movimentos em quaisquer exportações futuras.
+- Arquivos são lidos no navegador; somente as colunas necessárias são transmitidas ao servidor via JSON. Não armazenamos o XML/XLSX integral; armazenamos os lançamentos, identificadores derivados e campos selecionados da base Fluig. Limite de 30 MB por arquivo, 30 mil linhas por relatório e 12 MB de JSON por requisição. Para Excel use .xlsx; o leitor usa APIs modernas do Chrome/Edge. XML esperado: SpreadsheetML exportado pelo Protheus.
 
-O servidor escuta exclusivamente em 127.0.0.1. O banco é criado em `data/maestro.db` na primeira execução, com oito registros de demonstração fictícios. Para começar vazio, defina `DEMO_SEED=0` antes da primeira execução. Depois da inicialização, mudar a variável não apaga o banco. Para reiniciar apenas uma base descartável de testes, pare o servidor e renomeie a pasta `data` inteira; nunca faça isso com dados a preservar. Não sincronize o arquivo ativo em OneDrive/SharePoint. Faça backup com o servidor parado, incluindo os arquivos SQLite auxiliares caso existam.
+## Resultado de referência (arquivos de 25/11/2026)
 
-## Teste manual
+316 movimentações, 4 ocorrências positivas, R$ 187,23 de Jur/Multa, 332 solicitações na base, 1 vínculo direto com nome/setor, 1 código ausente do Excel, 1 caso sem código, 1 título não localizado com sugestão. Todos os vencimentos vazios. Repetir a importação em banco limpo: 4 novos na primeira gravação, 0 na segunda. Um vínculo direto tem divergência financeira e exige revisão.
 
-- Entre como Emanuel, cadastre um lançamento com responsável, e-mail, setor, datas, NF, fornecedor, valor original 100,00, pago 105,00 e juros 5,00. Fluig e observações são opcionais.
-- Salve, atualize a página e verifique a persistência. Abra Lançamentos e encaminhe.
-- Troque para Gustavo, abra Conferir, devolva com motivo ou marque como conferido.
-- Se devolvido, volte para Emanuel, corrija, salve e reencaminhe. A edição retira a aprovação anterior.
-- Em Cobranças, abra a prévia e simule o envio. O histórico registra a tentativa e o lançamento sai da fila. Não há envio de e-mail no modo padrão.
-- CSV/XLSX: leia o arquivo no navegador, confirme o lote para salvar. Há um modelo CSV no botão Importar. O parser XLSX é herdado do v3 (primeira aba, navegadores modernos, sem .xls). A API aceita até 1000 registros por lote. Não existe deduplicação de importações por NF/Fluig nesta versão.
+## Testes
 
-## Microsoft Graph (somente teste autorizado)
+`npm test` — testes do núcleo e da conciliação (inclui regressões da v1.1). O motor também foi executado com dados extraídos dos três relatórios originais. Nesta entrega não foi possível executar o Express completo ou homologar o fluxo visual no navegador neste ambiente; teste no Codespaces antes de utilizar operacionalmente. Nenhum arquivo corporativo foi incluído no ZIP.
 
-A integração usa OAuth 2.0 client credentials e `POST /v1.0/users/{remetente}/sendMail`, com permissão de aplicativo Mail.Send. A autenticação do serviço Graph é necessária mesmo sem login na interface. A TI deve provisionar o aplicativo e restringir a autorização à caixa remetente aprovada (por exemplo, Exchange Online RBAC for Applications; evitar concessão ampla irrestrita de Mail.Send). Não compartilhe secrets no chat, código ou Git. Não use a conta corporativa sem autorização.
+## v1.3.0 — Responsabilidade, cinco dias úteis e gargalos
 
-Depois de a TI configurar e autorizar o teste, preencha somente no `.env` local:
+**Atualização:** pare o servidor e faça backup de `data/` (com o servidor parado, incluindo arquivos WAL/SHM se existirem). Extraia a atualização na raiz do repositório; preserve `.env`, `data/` e `node_modules/`. As colunas novas são adicionadas automaticamente ao SQLite. `npm run demo` usa um banco separado (`data/maestro-demo-v13.db`); `npm run dev` usa `data/maestro.db`. Se for uma instalação nova, execute `npm install` antes. `npm test` executa a suíte automatizada. Porta privada do Codespaces, Node >=22.13.
 
-```dotenv
-EMAIL_MODE=graph
-GRAPH_ALLOW_REAL=true
-GRAPH_TENANT_ID=ID_DO_TENANT
-GRAPH_CLIENT_ID=ID_DO_APLICATIVO
-GRAPH_CLIENT_SECRET=VALOR_DO_SEGREDO
-GRAPH_SENDER=caixa-autorizada@empresa.exemplo
-GRAPH_ALLOWED_RECIPIENTS=destinatario-de-teste@empresa.exemplo
-```
+### Como demonstrar
 
-O allowlist aceita destinatários separados por vírgula, ponto e vírgula ou espaço. Use uma caixa de teste e dados fictícios. Reinicie o servidor após editar `.env`. O sistema não inicia em modo Graph se faltar configuração. O status `accepted` indica HTTP 202, não entrega comprovada. Falhas confirmadas voltam à fila; resposta incerta ou interrupção do servidor bloqueiam os registros para revisão manual, sem reenvio automático. Não há interface de reconciliação de envios incertos nesta versão. Não ative envio real em produção antes de implementar autenticação, permissões, segurança e política de dados.
+1. Entre na área do Emanuel, abra Importação de baixas e selecione FINR190, FINA750 e o Excel do Fluig (incluindo `datasolicitacao` do formulário). Processe e salve. A data de lançamento aparece na prévia e na planilha. Somente `Jur/Multa > 0` é importado; valores oficiais e identificadores do FINR190 são preservados, mesmo quando houver descontos e retenções. Nenhuma data programada do Fluig substitui o boleto.
+2. Em Planilha de juros, clique Editar, informe a data original do PDF, marque a conferência manual e salve. Reabra para ver antecedência, dias de atraso, responsabilidade inicial e intervalos entre conclusões observadas. Os filtros incluem juros pequenos, requisitante fora do prazo, investigação interna, dados pendentes, juros sem atraso, vencimento não útil e atribuição manual.
+3. Para testar os dois ramos sem dados corporativos, crie relatórios de teste anonimizados com solicitação 16/11/2026 e baixa 25/11/2026; vencimento hipotético 23/11 resulta em 4 dias úteis e atribuição inicial ao requisitante (20/11 não útil). Com solicitação 13/11 e vencimento 23/11 são 5 dias úteis e investigação interna. Nunca trate essas datas hipotéticas como vencimentos comprovados.
+4. Casos sem código, códigos não localizados ou vínculos ambíguos permanecem pendentes. Uma correspondência sugerida não atribui responsabilidade. Importações adicionais podem completar registros não editados, ainda não revisados, de versão 1 que já possuam código. Para registros legados, editados ou revisados, reabra e confira o vínculo; para carregar datas antigas, reimporte o Excel do Fluig e salve a edição com revisão marcada. Não sobrescrevemos aprovações anteriores automaticamente.
+5. Se faltar informação para uma atribuição automática, preencha responsável pelo atraso e justificativa quando houver evidência. Emanuel pode propor; Gustavo pode corrigir durante conferência. Não alteramos o requisitante vinculado. A classificação inicial é distinta da aprovação. Casos de investigação interna podem ser conferidos sem atribuição definitiva, mas não serão liberados para cobrança ao requisitante automaticamente. Se o responsável manual for diferente do requisitante, não há ainda encaminhamento de cobrança para ele; o envio real segue desativado.
 
-Documentação oficial:
-- https://learn.microsoft.com/graph/api/user-sendmail?view=graph-rest-1.0
-- https://learn.microsoft.com/entra/identity-platform/v2-oauth2-client-creds-grant-flow
-- https://learn.microsoft.com/exchange/permissions-exo/application-rbac
+### Calendário e parâmetros provisórios
 
-## Estrutura
+- 5 dias úteis: contar os dias posteriores à solicitação até o vencimento, inclusive, se úteis. Excluir sábados, domingos e datas fixas pré-configuradas (01/01, 21/04, 01/05, 07/09, 12/10, 02/11, 15/11, 20/11 e 25/12). Acrescente feriados móveis, locais e fechamentos autorizados em `MAESTRO_HOLIDAYS=AAAA-MM-DD,AAAA-MM-DD`. Não é um calendário corporativo homologado. Vencimento em dia não útil exige revisão, não é ajustado automaticamente. O cálculo é derivado dos dados e calendário corrente; mudar o calendário pode recalcular classificações históricas.
+- `MAESTRO_SMALL_INTEREST_CENTS=100` (até R$ 1,00, inclusive) é um limite provisório. Todos os valores positivos são mantidos. Altere no `.env` e reinicie.
+- `datasolicitacao` é a data de lançamento. Com atraso efetivo no pagamento, lançamento após/no vencimento ou antecedência menor que cinco dias úteis atribui responsabilidade inicial ao requisitante. Com cinco ou mais, investigar. Pagamento no prazo com juros gera divergência; datas incoerentes exigem correção. O vínculo precisa estar confirmado.
+- As colunas Atividade - ... - Responsável/Conclusão são preservadas no snapshot da solicitação; `Fim` é o marco de conclusão quando válido. A análise ordena cronologicamente os marcos, ignora conclusões fora do intervalo lançamento–baixa, mostra intervalo que contém o vencimento, maior intervalo, total e conclusão–baixa. Intervalos entre conclusões **não comprovam** tempo real em cada etapa, nem culpado: o relatório não fornece histórico completo de entradas, reaberturas, paralelismo e SLAs. As etapas internas são indicativas até homologação dos prazos.
 
-`public/`: frontend v3 separado em HTML, CSS e JS. `src/server.js`: servidor Express local. `src/database.js`: esquema, persistência, transições e reservas de envio. `src/routes/`: API. `src/services/email.js`: template, OAuth e Graph. `test/`: testes unitários. `data/`: SQLite. `.env.example`: configuração de exemplo sem credenciais. `.gitignore`: exclui dados, credenciais e dependências.
+### Limitações de validação
 
-Valores monetários são armazenados em centavos inteiros, convertidos em reais nas respostas. A API valida lançamentos, exige versão para alterações e reserva as ocorrências em transação antes de enviar. A tabela de responsáveis é alimentada pelo cadastro/importação; o endpoint de consulta existe, mas não há cadastro independente nem preenchimento automático por responsável nesta versão. A troca de perfis não é controle de acesso. Não há atualização em tempo real; navegação e atualização da página consultam a API.
-
-## Validação desta entrega
-
-Seis testes do núcleo SQLite e serviço de e-mail executados com sucesso em Node 22.16.0; Graph testado com respostas simuladas. Sintaxe JavaScript validada. A instalação do Express no ambiente de geração falhou por indisponibilidade de DNS/acesso ao npm, portanto o servidor Express completo e a integração HTTP ponta a ponta não foram executados aqui. `npm install` e o roteiro manual acima precisam ser executados no seu computador. Não há package-lock porque as dependências não puderam ser resolvidas neste ambiente. Nenhum e-mail real foi enviado.
+Testes unitários e integração do motor/SQLite foram executados com Node 22.16.0. A leitura de cabeçalhos e o cruzamento foram validados com as grades extraídas dos relatórios enviados. A navegação Chromium foi bloqueada por política do ambiente e Express não estava instalado no ambiente de teste; a homologação completa no Codespace continua necessária. Não há login/autorização real por função. Use somente dados autorizados, repositório e porta privados; nenhum relatório real foi incluído no pacote. E-mail real forçado para mock.
