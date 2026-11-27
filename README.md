@@ -1,4 +1,4 @@
-# MAESTRO — Central de Juros v1.3.1
+# MAESTRO — Central de Juros v1.3.2
 
 ## Demonstração no Codespaces
 
@@ -61,3 +61,18 @@ Execute `npm run teste:agrupamento` (Linux/Codespaces). Esse comando usa exclusi
 4. `npm run dev` e `npm run demo` continuam utilizando as regras normais da v1.3, com vencimento manual e e-mails não preenchidos automaticamente. Não copie o banco de teste para o ambiente normal.
 
 Os relatórios reais não estão incluídos no ZIP. Use dados autorizados e mantenha a porta privada. O agrupamento usa o nome normalizado do requisitante confirmado para a prévia; não trata sugestões como vínculos comprovados. Homônimos ainda exigem revisão. A data provisória não serve para atribuir responsabilidade definitiva.
+
+## v1.3.2 — Teste de encaminhamento em lote
+
+1. Pare o servidor, preserve `.env`, `data/` e `node_modules/` e extraia o ZIP de atualização na raiz do projeto.
+2. Execute `npm test` e `npm run teste:lote` (Codespaces/Linux). Use a porta privada 3000.
+3. Na área Emanuel, importe FINR190, FINA750 e o Excel Fluig. Processar e salvar.
+4. Na planilha, **Encaminhar todos os completos** move de uma vez os registros com dados preenchidos e vínculo Fluig confirmado para `waiting`. A confirmação mostra quantidade e total. A seleção independe do filtro da tabela. A API revalida os registros e rejeita o lote inteiro se algum estiver incompleto, alterado ou já encaminhado.
+5. **Exportar completos (CSV)** gera um CSV UTF-8 com separador ponto e vírgula, para abrir no Excel, incluindo todos os completos em qualquer status. Não envia arquivo nem e-mail. Em Excel, importar NF e Fluig como texto para preservar zeros iniciais. Não publique relatórios corporativos nem exportações no GitHub.
+6. Troque para Gustavo, abra Lançamentos (fila aguardando conferência), confira ou devolva. Na aba Cobranças, veja a prévia agrupada somente dos conferidos, por nome (e-mail idêntico não mistura pessoas). Envio real e simulado bloqueados.
+
+Critérios de completude: requisitante, setor, e-mail, data de lançamento, vencimento, data da baixa, NF, fornecedor, valores financeiros válidos, juros positivos, código e vínculo Fluig confirmados. Cronologia lançamento > baixa impede encaminhamento. `Jur/Multa` é mantido mesmo se houver divergência financeira ou juros sem atraso. A classificação não impede a conferência de um registro completo neste modo, mas permanece visível como indício. O modo lote não comprova o vencimento original nem a responsabilidade; não marca `source_reviewed` como confirmado.
+
+O e-mail padrão é `nunesalmeidae@gmail.com` para todos os cadastros e importações deste modo; `Vencto` do FINR190 preenche o vencimento provisório. Banco isolado `data/maestro-teste-lote-v132.db`. O `npm run dev` conserva o fluxo normal com vencimento manual, e `npm run teste:agrupamento` mantém o teste anterior. E-mails reais permanecem desativados. O ambiente não possui login real; mantenha privado e use apenas dados autorizados.
+
+Validação: 46 testes automatizados; com os três relatórios de exemplo (não incluídos), 316 movimentações, 4 ocorrências, R$ 187,23, 1 pronta (R$ 0,01) e 3 pendentes (R$ 187,22). Teste de leitura das grades extraídas dos arquivos, regras, SQLite, lote, exportação e agrupamento. Express/navegação de ponta a ponta não homologados neste ambiente.
