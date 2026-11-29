@@ -1,13 +1,14 @@
 {
-  "name": "maestro-central-juros",
-  "version": "1.3.2",
+  "name": "octopus",
+  "version": "2.0.1",
   "private": true,
-  "description": "MAESTRO — Central de Juros",
+  "description": "Octopus — plataforma modular de automação financeira · módulo Gestão de juros",
   "type": "commonjs",
   "engines": {
     "node": ">=22.13.0"
   },
   "scripts": {
+    "prototipo": "node scripts/serve-prototipo.js",
     "start": "node --env-file-if-exists=.env src/server.js",
     "dev": "node --watch --env-file-if-exists=.env src/server.js",
     "test": "node --test",

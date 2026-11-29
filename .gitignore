@@ -155,3 +155,41 @@ vite.config.ts.timestamp-*
 .nx/cache
 .nx/workspace-data
 .nx/migrate-runs
+
+
+# SQLite databases
+data/
+*.db
+*.db-wal
+*.db-shm
+*.db-journal
+*.sqlite
+*.sqlite3
+*.sqlite-wal
+*.sqlite-shm
+*.sqlite3-wal
+*.sqlite3-shm
+
+# Confidential financial reports
+relatorios/
+testes-reais/
+dados-reais/
+imports/
+exports/
+backups/
+
+# Protheus reports
+**/finr190*.xml
+**/fina750*.xml
+
+# Fluig reports
+**/Resultado da consulta de solicitações*.xlsx
+
+# Claude Code local settings
+.claude/settings.local.json
+CLAUDE.local.md
+
+# Operating system files
+.DS_Store
+Thumbs.db
+desktop.ini

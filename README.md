@@ -1,3 +1,16 @@
+# OCTOPUS v2.0.1 — Gestão de juros (protótipo do novo frontend)
+
+Plataforma modular de automação financeira (antigo MAESTRO). Esta etapa reconstrói apenas o frontend: motores de conciliação, banco SQLite, rotas e integração Microsoft Graph não foram alterados.
+
+- `npm run prototipo` → http://127.0.0.1:4000 (servidor estático sem dependências; não acessa o banco).
+- Também funciona via `npm run demo`/`npm run dev` (Express) na raiz `/`. A interface anterior continua em `/legacy.html`.
+- Credenciais: `emanuel@octopus.demo` / `octopus2026` (operacional) · `gustavo@octopus.demo` / `octopus2026` (gestor).
+- Dados fictícios em `localStorage` (`octopus.v2.state`); botão **Restaurar demonstração** na barra lateral.
+- Código: `public/octopus/` (`js/data.js` dados centralizados, `js/rules.js` regras, `js/ui.js` componentes, `js/screens/*` telas).
+- Importação, envio de e-mails e autenticação são simulados. Destinatário de teste: `nunesalmeidae@gmail.com`.
+
+---
+
 # MAESTRO — Central de Juros v1.3.2
 
 ## Demonstração no Codespaces
